@@ -92,8 +92,36 @@ std::set<std::string> boggle(const std::set<std::string>& dict, const std::set<s
 }
 
 bool boggleHelper(const std::set<std::string>& dict, const std::set<std::string>& prefix, const std::vector<std::vector<char> >& board, 
-								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc)
-{
-//add your solution here!
+								   std::string word, std::set<std::string>& result, unsigned int r, unsigned int c, int dr, int dc) {
+	// off the board: nothing more can be added in this direction
+	if(r >= board.size() || c >= board.size())
+	{
+		return false;
+	}
+	word += board[r][c];
 
+	// not a prefix of anything longer: backtrack (word may still be a terminal word)
+	if(prefix.find(word) == prefix.end())
+	{
+		if(dict.find(word) != dict.end())
+		{
+			result.insert(word);
+			return true;
+		}
+		return false;
+	}
+
+	// word is a prefix of longer words: try to extend first
+	bool longer = boggleHelper(dict, prefix, board, word, result, r+dr, c+dc, dr, dc);
+	if(longer)
+	{
+		return true;
+	}
+	// no longer word found, so word itself is the longest if it is in the dictionary
+	if(dict.find(word) != dict.end())
+	{
+		result.insert(word);
+		return true;
+	}
+	return false;
 }

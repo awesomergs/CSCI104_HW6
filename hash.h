@@ -17,18 +17,38 @@ struct MyStringHash {
         }
     }
     // hash function entry point (i.e. this is h(k))
-    HASH_INDEX_T operator()(const std::string& k) const
-    {
-        // Add your code here
+    HASH_INDEX_T operator()(const std::string& k) const {
+        // w[4] holds the last 6 chars, w[3] the previous 6, etc. (zeros if absent)
+        unsigned long long w[5] = {0, 0, 0, 0, 0};
+        int idx = 4;
+        int end = static_cast<int>(k.size());   // one past the last char of the current group
+        while (end > 0 && idx >= 0) {
+            int start = (end - 6 > 0) ? end - 6 : 0;
+            unsigned long long val = 0;
+            // base-36 conversion left to right (Horner's method, no pow())
+            for (int i = start; i < end; ++i) {
+                val = val * 36 + letterDigitToNumber(k[i]);
+            }
+            w[idx--] = val;
+            end = start;
+        }
 
-
+        unsigned long long h = 0;
+        for (int i = 0; i < 5; ++i) {
+            h += static_cast<unsigned long long>(rValues[i]) * w[i];
+        }
+        return static_cast<HASH_INDEX_T>(h);
     }
 
     // A likely helper function is to convert a-z,0-9 to an integral value 0-35
-    HASH_INDEX_T letterDigitToNumber(char letter) const
-    {
-        // Add code here or delete this helper function if you do not want it
-
+    HASH_INDEX_T letterDigitToNumber(char letter) const {
+        if (letter >= 'A' && letter <= 'Z') {
+            letter = letter - 'A' + 'a';
+        }
+        if (letter >= 'a' && letter <= 'z') {
+            return static_cast<HASH_INDEX_T>(letter - 'a');        // a=0 ... z=25
+        }
+        return static_cast<HASH_INDEX_T>(letter - '0') + 26;       // '0'=26 ... '9'=35
     }
 
     // Code to generate the random R values
